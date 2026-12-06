@@ -124,8 +124,13 @@ install_3proxy() {
 	
 	log "Installing 3proxy..."
 	export DEBIAN_FRONTEND=noninteractive
+	local build_deps=(gcc make git)
+	if ! dpkg-query -W -f='${Status}' libssl-dev 2>/dev/null | grep -q "install ok installed"; then
+		warn "libssl-dev not found. Installing libssl-dev..."
+		build_deps+=(libssl-dev)
+	fi
 	apt-get update -y
-	apt-get install -y gcc make git
+	apt-get install -y "${build_deps[@]}"
 	WORKDIR="$(mktemp -d)"
 	trap 'rm -rf "${WORKDIR}"; error "Cleanup after failure"' ERR
 	git clone --depth 1 https://github.com/3proxy/3proxy.git "${WORKDIR}/3proxy"
